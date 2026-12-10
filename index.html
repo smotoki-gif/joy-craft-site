@@ -60,7 +60,7 @@
   <!-- ヘッダー -->
   <header class="site-header" id="header">
     <!-- テスト公開アナウンス（制作ツール風書き足し・左上□枠表記） -->
-    <div class="test-preview-banner">
+    <div class="test-preview-banner" id="testPreviewBanner">
       <div class="container test-preview-container">
         <div class="test-preview-box">
           <div class="test-box-header">
@@ -70,6 +70,10 @@
           <div class="test-box-content">
             <span class="test-preview-title">現在テスト公開中</span>
             <span class="test-preview-note">※本サイトは制作・準備中の検証用ページです（公式公開ではありません）</span>
+          </div>
+          <div class="test-box-controls">
+            <span class="test-countdown" id="testCountdown">残り10秒</span>
+            <button type="button" class="test-preview-close" id="testPreviewClose" aria-label="テスト公開バーを閉じる" title="閉じる">&times;</button>
           </div>
         </div>
       </div>
@@ -1092,6 +1096,39 @@
         applyTheme(savedTheme);
       }
     } catch (e) {}
+
+    // テスト公開バー：×ボタンで閉じる ＆ 10秒後に自動非表示
+    const testPreviewBanner = document.getElementById('testPreviewBanner');
+    const testPreviewClose = document.getElementById('testPreviewClose');
+    const testCountdown = document.getElementById('testCountdown');
+
+    if (testPreviewBanner) {
+      let remainingSeconds = 10;
+      let bannerHidden = false;
+
+      const hideTestBanner = () => {
+        if (bannerHidden) return;
+        bannerHidden = true;
+        clearInterval(countdownTimer);
+        testPreviewBanner.classList.add('is-hidden');
+        setTimeout(() => {
+          testPreviewBanner.style.display = 'none';
+        }, 420);
+      };
+
+      const countdownTimer = setInterval(() => {
+        remainingSeconds -= 1;
+        if (remainingSeconds <= 0) {
+          hideTestBanner();
+        } else if (testCountdown) {
+          testCountdown.textContent = `残り${remainingSeconds}秒`;
+        }
+      }, 1000);
+
+      if (testPreviewClose) {
+        testPreviewClose.addEventListener('click', hideTestBanner);
+      }
+    }
   </script>
 </body>
 </html>
